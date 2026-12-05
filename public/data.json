@@ -333,5 +333,18 @@
     "frames": 335,
     "totalExposure": "5h 30m",
     "description": ""
+  },
+  {
+    "id": 25,
+    "object": "North America Nebula NGC 7000",
+    "date": "29.09.2026-02.12.2026",
+    "fileName": "ngc_7000_v3.jpg",
+    "telescope": "William Optics UltraCAT 56 WIFD",
+    "camera": "ASI 2600MC pro duo",
+    "filters": "Antlia ALP-T Dualband 3nm Ha&OIII",
+    "exposure": "180s",
+    "frames": 141,
+    "totalExposure": "7h 3m",
+    "description": "141 x 180s over 7 nights"
   }
 ]
