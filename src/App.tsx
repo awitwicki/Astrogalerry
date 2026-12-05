@@ -13,11 +13,10 @@ function AppContent() {
 
   useEffect(() => {
     const imgid = searchParams.get('imgid');
-    console.log('Search params:', imgid);
     if (imgid) {
       navigate(`/photo/${imgid}`, { replace: true });
     }
-  }, [searchParams]);
+  }, [searchParams, navigate]);
 
 
   return (
@@ -52,8 +51,8 @@ function App() {
 function Navbar() {
   return (
     <nav className="bg-gray-800 py-4 px-6 flex justify-between items-center">
-      <Link to="/" className="hover:text-cyan-400"> <span className="mr-2">🌌</span> Astrophoto galerry</Link>
-      <a href='https://github.com/awitwicki/Astrogalerry' className="read-the-docs" target="_blank">
+      <Link to="/" className="font-semibold hover:text-cyan-400"> <span className="mr-2">🌌</span> Astrophoto gallery</Link>
+      <a href='https://github.com/awitwicki/Astrogalerry' className="text-sm text-gray-300 hover:text-cyan-400" target="_blank" rel="noreferrer">
         Github repo
       </a>
     </nav>

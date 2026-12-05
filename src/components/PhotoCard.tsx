@@ -1,21 +1,25 @@
 import { Link } from "react-router-dom";
-import type { AstroPhoto } from '../models/AstroPhoto.ts';
+import { thumbnailUrl, type AstroPhoto } from '../models/AstroPhoto.ts';
 
 function PhotoCard({ photo }: { photo: AstroPhoto }) {
+  const meta = [photo.date, photo.totalExposure].filter((v) => v && v !== '-');
+
   return (
     <Link
       to={`/photo/${photo.id}`}
-      className="block w-full text-center py-2 rounded-lg transition-colors"
+      className="group relative mb-5 block break-inside-avoid overflow-hidden rounded-xl bg-gray-800 shadow-lg transition-shadow duration-300 hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-cyan-400 sm:mb-8"
     >
-      <div className="bg-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300">
-        <div className="relative overflow-hidden">
-          <img
-            src={`${import.meta.env.BASE_URL}images/thumbnails/${photo.fileName}`}
-            alt={photo.object}
-            className="object-cover transition-transform duration-500 hover:scale-105"
-            loading="lazy"
-          />
-        </div>
+      <img
+        src={thumbnailUrl(photo)}
+        alt={photo.object}
+        className="block w-full transition-transform duration-500 group-hover:scale-105"
+        loading="lazy"
+      />
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-3 pb-2.5 pt-10 text-left">
+        <div className="text-sm font-semibold leading-tight">{photo.object}</div>
+        {meta.length > 0 && (
+          <div className="mt-0.5 text-xs text-gray-300">{meta.join(' · ')}</div>
+        )}
       </div>
     </Link>
   );

@@ -9,7 +9,12 @@ export interface AstroPhoto {
   exposure: string;
   frames: number;
   totalExposure: string;
-  processing: string;
-  shooting_date: string;
-  description: string;
+  processing?: string;
+  description?: string;
 }
+
+export const thumbnailUrl = (photo: AstroPhoto) =>
+  `${import.meta.env.BASE_URL}images/thumbnails/${photo.fileName}`;
+
+export const originalUrl = (photo: AstroPhoto) =>
+  `${import.meta.env.BASE_URL}images/originals/${photo.fileName}`;

@@ -1,50 +1,79 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import PhotoCard from './PhotoCard.tsx';
-import type { AstroPhoto } from '../models/AstroPhoto.ts';
+import { usePhotos } from '../hooks/usePhotos.ts';
+
+const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, '');
 
 function GalleryPage() {
-  const [photos, setPhotos] = useState<AstroPhoto[]>([]);
+  const { photos, isLoading, error } = usePhotos();
   const [searchTerm, setSearchTerm] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [telescope, setTelescope] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}data.json`);
-        const data = await response.json();
-        data.sort((a: AstroPhoto, b: AstroPhoto) => b.id - a.id);
-        setPhotos(data);
-        setIsLoading(false);
-      } catch (error) {
-        console.error('Errol fetch data:', error);
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  const filteredPhotos = photos.filter(photo => 
-    photo.object.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    photo.object.toLowerCase().replace(/\s+/g, '').includes(searchTerm.toLowerCase())
+  const telescopes = useMemo(
+    () => [...new Set(photos.map((photo) => photo.telescope))],
+    [photos]
   );
+
+  const filteredPhotos = useMemo(() => {
+    const term = normalize(searchTerm);
+    return photos.filter((photo) => {
+      if (telescope && photo.telescope !== telescope) return false;
+      if (!term) return true;
+      return [photo.object, photo.telescope, photo.camera, photo.filters].some(
+        (field) => normalize(field ?? '').includes(term)
+      );
+    });
+  }, [photos, searchTerm, telescope]);
+
+  const chip = (active: boolean) =>
+    `rounded-full border px-3 py-1 text-sm transition-colors ${
+      active
+        ? 'border-cyan-400 bg-cyan-400/20 text-cyan-100'
+        : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500'
+    }`;
 
   return (
     <div>
-      <div className="mb-8 flex flex-col md:flex-row gap-4">
+      <div className="mb-8 space-y-3">
         <input
-          type="text"
-          placeholder="Search (M31, NGC 6960...)"
-          className="flex-grow p-3 rounded-lg bg-gray-800 border border-gray-700"
+          type="search"
+          placeholder="Search object, telescope, filter (M31, NGC 6960...)"
+          aria-label="Search photos"
+          className="w-full rounded-lg border border-gray-700 bg-gray-800 p-3 focus:border-cyan-400 focus:outline-none"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
+        {telescopes.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button className={chip(telescope === null)} onClick={() => setTelescope(null)}>
+              All
+            </button>
+            {telescopes.map((name) => (
+              <button
+                key={name}
+                className={chip(telescope === name)}
+                onClick={() => setTelescope(telescope === name ? null : name)}
+              >
+                {name}
+              </button>
+            ))}
+            {!isLoading && (
+              <span className="ml-auto text-sm text-gray-400">
+                {filteredPhotos.length} of {photos.length} photos
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {isLoading ? (
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cyan-500"></div>
           <p className="mt-4">Loading...</p>
+        </div>
+      ) : error ? (
+        <div className="text-center py-12">
+          <p className="text-xl">{error}</p>
         </div>
       ) : filteredPhotos.length === 0 ? (
         <div className="text-center py-12">
@@ -53,7 +82,7 @@ function GalleryPage() {
         </div>
       ) : (
         <div className="columns-1 gap-5 sm:columns-2 sm:gap-8 md:columns-3 lg:columns-4">
-          {filteredPhotos.map(photo => (
+          {filteredPhotos.map((photo) => (
             <PhotoCard key={photo.id} photo={photo} />
           ))}
         </div>
